@@ -1,6 +1,6 @@
 {
- "version": "1.9.2",
- "sha256": "16952e04532aa22a5790ed72fb24b1f50d1bd295ebae003f59ca94737be3bb87",
- "notas": "Contenido: botón nuevo para abrir el calendario de contenido de Instagram",
+ "version": "1.10.0",
+ "sha256": "67cedeee8c54facb4d0aca28a660cc7a1229c6d7835caabb65407b8959c4f1fa",
+ "notas": "Contenido: el calendario de Instagram ahora está adentro de la app",
  "base": "1.6.0"
 }
