@@ -9,7 +9,7 @@
  */
 
 // ===== Ajustes =====
-const VERSION_SERVIDOR = "1.9.1";
+const VERSION_SERVIDOR = "1.10.0";
 const COMPARTIR_CON = (typeof AJUSTES !== "undefined" && AJUSTES && AJUSTES.COMPARTIR_CON) || ""; // mail del administrador para compartirle el calendario (opcional)
 const NOMBRE_CALENDARIO = "FACK Music · Clases";
 const TZ = "America/Argentina/Buenos_Aires";
@@ -19,7 +19,7 @@ function grupoDe(a) { return String((a && a.grupo) || "").replace(/\|/g, "/").tr
 function claveGrupo(a, c) { const k = ["g", a.curso, c.d, c.h, c.hf]; const g = grupoDe(a); if (g || c.f) k.push(g); if (c.f) k.push(c.f); return k.join("|"); }
 // Colores de Google Calendar (1 lavanda, 2 salvia, 3 uva, 4 flamenco, 5 banana, 6 mandarina, 7 pavo real, 8 grafito, 9 arándano, 10 albahaca, 11 tomate)
 const COLOR_CURSO = { "Canto": "4", "Guitarra": "7", "Piano": "3", "Batería": "6", "Bajo": "2", "Producción": "5", "Mezcla": "10", "Ensambles": "9", "Mentoría": "1", "Otro": "8" };
-const COLECCIONES = ["alumnos", "pagos", "gastos", "liquidaciones", "turnos", "config", "asistencias"];
+const COLECCIONES = ["alumnos", "pagos", "gastos", "liquidaciones", "turnos", "config", "asistencias", "contenido"];
 // Turnos sueltos (clase extra, grabación, producción, sesión de video...): color en Google Calendar según qué se hace.
 const COLOR_TIPO = { "Clase extra": "7", "Grabación": "4", "Producción": "5", "Mezcla": "10", "Sesión de video": "6", "Ensayo": "9", "Otro": "8" };
 const PERMISOS_BASE = { verCobros: false, verMontos: false, registrarCobros: false, editarAlumnos: true, bajasAlumnos: true, verGastos: "marcados", cargarGastos: true, asistencias: true };
@@ -340,6 +340,7 @@ function vistaAdmin(f, perm, general) {
     return o;
   }
   if (f.col === "asistencias") return d;
+  if (f.col === "contenido") return d;
   if (f.col === "config") return f.id === "permisos" ? perm : f.id === "cambio" ? d : null;
   return null;
 }
@@ -415,6 +416,20 @@ function cambioDelAdmin(st, c, perm, forzar) {
   // liquidaciones y config: solo el dueño
 }
 
+// Calendario de contenido de Instagram: lo ven y lo editan los dos. No toca alumnos, pagos ni gastos.
+const TIPOS_CONTENIDO = ["real", "anim", "carrusel"], ESTADOS_CONTENIDO = ["revisar", "cambios", "aprobado", "publicado"];
+function cambioContenido(st, c, rol, forzar) {
+  const id = String(c.id), f = st.idx["contenido|" + id], prev = f && !f.deleted ? f.data : null;
+  forzar["contenido|" + id] = true;
+  if (c.deleted) { if (prev) guardar(st, "contenido", id, {}, true); return; }
+  const d = Object.assign({}, c.data || {});
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.fecha || "")) || !d.titulo) return;
+  if (TIPOS_CONTENIDO.indexOf(d.tipo) < 0 || ESTADOS_CONTENIDO.indexOf(d.estado) < 0) return;
+  d.por = rol;
+  if (JSON.stringify(d).length > 40000) return; // una celda de la planilla admite hasta 50.000 caracteres
+  if (JSON.stringify(d) !== JSON.stringify(prev)) guardar(st, "contenido", id, d, false);
+}
+
 // ===== Sincronización con la app =====
 function sincronizar(req, ses) {
   const st = abrirStore();
@@ -423,6 +438,7 @@ function sincronizar(req, ses) {
   const permAntes = permisosDe(st);
   (req.cambios || []).forEach(function (c) {
     if (COLECCIONES.indexOf(c.col) < 0 || !c.id) return;
+    if (c.col === "contenido") { cambioContenido(st, c, ses.rol, forzar); return; }
     if (esDueno) {
       const d = Object.assign({}, c.data || {}); delete d.aCobrar; delete d.cobra; delete d.aCobrarMoneda;
       guardar(st, c.col, String(c.id), d, !!c.deleted);
@@ -450,7 +466,7 @@ function sincronizar(req, ses) {
   });
   Object.keys(forzar).forEach(function (k) { if (!st.idx[k]) { const p = k.split("|"); filas.push({ col: p[0], id: p.slice(1).join("|"), data: {}, deleted: true, updated_at: "" }); } });
   const u = usuarios();
-  const r = { ok: true, filas: filas, calendario: cal, rol: ses.rol, permisos: perm, nombres: { dueno: u.dueno ? u.dueno.nombre : "", admin: u.admin ? u.admin.nombre : "" } };
+  const r = { ok: true, filas: filas, calendario: cal, rol: ses.rol, permisos: perm, contenido: true, nombres: { dueno: u.dueno ? u.dueno.nombre : "", admin: u.admin ? u.admin.nombre : "" } };
   if (esDueno) { r.parte = general; r.hayAdmin = !!u.admin; }
   return r;
 }
@@ -977,6 +993,12 @@ function actualizarHojasLegibles(st) {
   escribirHoja("Asistencias", ["Fecha", "Desde", "Hasta", "Alumno", "Clase", "Asistencia", "Marcó"],
     vivos("asistencias").sort(function (x, y) { return (String(y.fecha) + y.h).localeCompare(String(x.fecha) + x.h); }).map(function (r) {
       return [r.fecha || "", r.h || "", r.hf || "", nombres[r.alumnoId] || "(alumno borrado)", r.turnoId ? (tiposTurno[r.turnoId] || "Turno") : (cursos[r.alumnoId] || ""), TXT_ASIST[r.estado] || "", nombresUsuarios[r.por] || ""];
+    }));
+  const TIPO_CONT = { real: "Reel", anim: "Reel animado", carrusel: "Carrusel" }, EST_CONT = { revisar: "Para revisar", cambios: "Cambios pedidos", aprobado: "Aprobado", publicado: "Publicado" };
+  const piezas = vivos("contenido");
+  if (piezas.length || SpreadsheetApp.getActive().getSheetByName("Contenido")) escribirHoja("Contenido", ["Fecha", "Tipo", "Título", "Estado", "Palabra clave", "Falta", "Pedido de cambio", "Texto de la publicación"],
+    piezas.sort(function (x, y) { return String(x.fecha).localeCompare(String(y.fecha)); }).map(function (p) {
+      return [p.fecha || "", TIPO_CONT[p.tipo] || "", p.titulo || "", EST_CONT[p.estado] || "", p.palabra || "", (p.falta || []).filter(function (x) { return !x.ok; }).map(function (x) { return x.q + " (" + x.quien + ")"; }).join(" · "), p.pedido || "", p.caption || ""];
     }));
   escribirHoja("Pagos al administrador", ["Mes", "Fecha", "Monto", "Nota"],
     vivos("liquidaciones").sort(function (x, y) { return String(y.fecha).localeCompare(String(x.fecha)); }).map(function (l) {
