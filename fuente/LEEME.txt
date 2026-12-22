@@ -1,4 +1,4 @@
-ALUMNOS Y CUOTAS (FACK MUSIC) — versión 1.9.2
+ALUMNOS Y CUOTAS (FACK MUSIC) — versión 1.10.0
 Celular (Android y iPhone) y computadora (Mac y Windows)
 
 Hay dos cuentas separadas, cada una con su propia contraseña:
@@ -201,11 +201,22 @@ Para siempre:
   anterior y del mismo día.
 
 =====================================================
-2k) CONTENIDO DE INSTAGRAM (desde la 1.9.2)
+2k) CONTENIDO DE INSTAGRAM (desde la 1.10.0)
 =====================================================
-- El botón "Contenido", abajo, abre el calendario de contenido de FACK en Claude,
-  aparte de la app. Hace falta entrar con una cuenta de Claude que tenga acceso:
-  se da desde el botón Compartir de ese calendario.
+- Pestaña "Contenido": el calendario de reels y carruseles, con guion, placas,
+  texto de la publicación y lo que falta. Lo ven y lo editan el dueño y el
+  administrador. Se guarda en la planilla, como el resto. No hace falta otra cuenta.
+- El mes se cambia arriba, igual que en las otras pestañas.
+- Tocá una pieza para aprobarla, editar los textos, cambiarla de fecha, pedir un
+  cambio o marcar lo que ya está resuelto.
+- "Qué falta" junta todo lo pendiente, por persona.
+- "Importar contenido": suma las piezas de un archivo .json. Las que ya están
+  aprobadas o publicadas no se tocan.
+- "Copiar pedidos de cambio" (aparece si hay pedidos): los copia para pegarlos en
+  el chat de Claude, que devuelve un archivo para importar.
+- "Bajar las placas" funciona en la computadora y en el iPhone, no en Android.
+- Si aparece "Falta un paso para usar Contenido", el servidor de Felipe todavía no
+  se actualizó: ver la sección 2f.
 
 =====================================================
 3) QUÉ SE SINCRONIZA CON GOOGLE CALENDAR
@@ -229,7 +240,7 @@ con personas específicas > mail > "Hacer cambios en eventos".
 - Los turnos son eventos de un solo día. Si movés o borrás uno en Google Calendar,
   también cambia en la app (si ya está pago, no se borra).
 - La planilla tiene hojas para mirar o exportar: Alumnos, Pagos, Gastos, Turnos y
-  extras, Asistencias y Pagos al administrador. Se arman solas: no las edites, los cambios se hacen desde la app.
+  extras, Asistencias, Contenido y Pagos al administrador. Se arman solas: no las edites, los cambios se hacen desde la app.
 
 =====================================================
 4) ANDROID

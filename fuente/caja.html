@@ -231,7 +231,7 @@ table.grid{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--head);border-top:1px solid var(--grid);z-index:10;
   padding:0 max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
 nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto;gap:2px}
-nav.tabs :is(button,a){text-decoration:none;border:0;border-right:1px solid var(--grid);background:none;padding:13px 18px 14px;font-family:var(--f-cond);font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);white-space:nowrap;position:relative}
+nav.tabs button{border:0;border-right:1px solid var(--grid);background:none;padding:13px 18px 14px;font-family:var(--f-cond);font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);white-space:nowrap;position:relative}
 nav.tabs button[aria-current="page"]{background:var(--sheet);color:var(--accent)}
 nav.tabs button[aria-current="page"]::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent)}
 
@@ -274,8 +274,8 @@ nav.tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;s
   .field input,.field select,.search,.grid input,.grid select{font-size:16px}
   nav.tabs{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
   nav.tabs .in{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;overflow:visible}
-  nav.tabs :is(button,a){border-right:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:10.5px;letter-spacing:0;min-width:0}
-  nav.tabs :is(button,a) span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  nav.tabs button{border-right:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:10.5px;letter-spacing:0;min-width:0}
+  nav.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   nav.tabs svg{display:block}
   nav.tabs button[aria-current="page"]{background:none}
   .fab{display:grid;place-items:center;position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;z-index:11;box-shadow:0 6px 20px rgba(214,30,141,.45)}
@@ -320,7 +320,7 @@ nav.tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;s
   <button data-tab="cobros"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Cobros</span></button>
   <button data-tab="gastos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Gastos</span></button>
   <button data-tab="resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>Resumen</span></button>
-  <a id="tabContenido" href="https://claude.ai/artifact/8JdKVvvBAkhPZPui5MhhwZ" target="_blank" rel="noopener" aria-label="Contenido de Instagram: abre el calendario aparte"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.6v6.8l5.6-3.4z"/></svg><span>Contenido</span></a>
+  <button data-tab="contenido"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.6v6.8l5.6-3.4z"/></svg><span>Contenido</span></button>
 </div></nav>
 <button class="fab" id="fab" aria-label="Agregar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="panelRoot"></div>
@@ -348,13 +348,13 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const toNum=v=>{const n=parseFloat(String(v).replace(/\./g,"").replace(",","."));return isFinite(n)?n:0};
 
-let alumnos=[],pagos={},gastos=[],liquidaciones=[],turnos=[],config={},asistencias={};
+let alumnos=[],pagos={},gastos=[],liquidaciones=[],turnos=[],config={},asistencias={},contenido={};
 let cols=null,loaded=false;
 let tab="cal",selDay=null,buscar="",verInactivos=false,pendingRender=false;
 let cur=(()=>{const t=today();return {y:t.getFullYear(),m:t.getMonth()}})();
 
 /* ---------- guardar ---------- */
-function lsSave(){if(cols)return;try{localStorage.setItem(LS,JSON.stringify({alumnos,pagos,gastos,liquidaciones,turnos,config,asistencias}))}catch(e){}}
+function lsSave(){if(cols)return;try{localStorage.setItem(LS,JSON.stringify({alumnos,pagos,gastos,liquidaciones,turnos,config,asistencias,contenido}))}catch(e){}}
 async function put(col,id,data){
   if(col==="alumnos"){const i=alumnos.findIndex(x=>x.id===id);const v={id,...data};i>=0?alumnos[i]=v:alumnos.push(v)}
   if(col==="pagos")pagos[id]={id,...data};
@@ -363,6 +363,7 @@ async function put(col,id,data){
   if(col==="turnos"){const i=turnos.findIndex(x=>x.id===id);const v={id,...data};i>=0?turnos[i]=v:turnos.push(v)}
   if(col==="config")config[id]={...data};
   if(col==="asistencias")asistencias[id]={id,...data};
+  if(col==="contenido")contenido[id]={id,...data};
   safeRender();
   if(cols){try{const {id:_,...rest}=data;await cols[col].doc(id).set(rest)}catch(e){toast("No se pudo guardar. Revisá la conexión.")}}else lsSave();
 }
@@ -374,6 +375,7 @@ async function del(col,id){
   if(col==="turnos")turnos=turnos.filter(x=>x.id!==id);
   if(col==="config")delete config[id];
   if(col==="asistencias")delete asistencias[id];
+  if(col==="contenido")delete contenido[id];
   safeRender();
   if(cols){try{await cols[col].doc(id).delete()}catch(e){toast("No se pudo borrar.")}}else lsSave();
 }
@@ -1256,16 +1258,16 @@ function render(){
   const t=today();
   $("#hoyTxt").textContent=t.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
   $("#mLabel").textContent=new Date(cur.y,cur.m,1).toLocaleDateString("es-AR",{month:"long",year:"numeric"});
-  const visibles={cal:true,alumnos:true,asist:true,cobros:puede("verCobros"),gastos:esDueno()||puede("cargarGastos")||(typeof permisoGastos==="function"&&permisoGastos()!=="ninguno"),resumen:true};
+  const visibles={cal:true,alumnos:true,asist:true,cobros:puede("verCobros"),gastos:esDueno()||puede("cargarGastos")||(typeof permisoGastos==="function"&&permisoGastos()!=="ninguno"),resumen:true,contenido:typeof CT!=="undefined"};
   if(!visibles[tab])tab="cal";
   document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>{b.hidden=!visibles[b.dataset.tab];b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false")});
   const rl=document.querySelector('nav.tabs [data-tab="resumen"] span');if(rl)rl.textContent=esDueno()?"Resumen":"Mis pagos";
   const puedeAgregar=esDueno()||puede("editarAlumnos");const aa=$("#addAlumno");if(aa)aa.hidden=!puedeAgregar;
-  const fb=$("#fab");if(fb)fb.hidden=tab==="resumen"||tab==="cobros"||tab==="asist"||(tab==="gastos"?!(esDueno()||puede("cargarGastos")):!puedeAgregar);
+  const fb=$("#fab");if(fb)fb.hidden=tab==="resumen"||tab==="cobros"||tab==="asist"||tab==="contenido"||(tab==="gastos"?!(esDueno()||puede("cargarGastos")):!puedeAgregar);
   const v=$("#view");
   if(!loaded){v.innerHTML=`<div class="empty">Cargando…</div>`;return}
   if(!alumnos.length&&tab==="cal"){v.innerHTML=`<div class="card" style="align-items:flex-start"><h2>Todavía no hay alumnos</h2><p class="muted" style="margin:0">${esDueno()||puede("editarAlumnos")?"Agregá el primero con sus días y horarios de clase. Las clases aparecen en el calendario todas las semanas.":"Cuando el dueño cargue alumnos, vas a ver sus clases acá."}</p>${esDueno()||puede("editarAlumnos")?`<button class="btn" data-go="alumnos">Cargar alumnos</button>`:""}</div>`}
-  else v.innerHTML=tab==="cal"?vCal():tab==="alumnos"?vAlumnos():tab==="asist"?vAsist():tab==="cobros"?vCobros():tab==="gastos"?vGastos():vResumen();
+  else v.innerHTML=tab==="cal"?vCal():tab==="alumnos"?vAlumnos():tab==="asist"?vAsist():tab==="cobros"?vCobros():tab==="gastos"?vGastos():tab==="contenido"?CT.html():vResumen();
   pintarUsuario();$("#foot").textContent=cols?"Guardado en tu cuenta: lo ves igual en el celular y en la compu.":"Guardado solo en este dispositivo.";
 }
 
