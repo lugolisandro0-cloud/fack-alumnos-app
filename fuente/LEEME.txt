@@ -1,12 +1,12 @@
-ALUMNOS Y CUOTAS (FACK MUSIC) — versión 1.6
+ALUMNOS Y CUOTAS (FACK MUSIC) — versión 1.9.2
 Celular (Android y iPhone) y computadora (Mac y Windows)
 
 Hay dos cuentas separadas, cada una con su propia contraseña:
 - DUEÑO (Felipe): ve y edita todo, define cuánto le paga al administrador y qué
   puede ver.
 - ADMINISTRADOR (Licha): ve las clases y los alumnos, y en "Mis pagos" lo que le
-  corresponde por cada alumno y lo que el dueño ya le pagó. No ve cuotas, cobros
-  ni gastos, salvo lo que el dueño le habilite.
+  corresponde por cada alumno y lo que el dueño ya le pagó. No ve cuotas ni
+  cobros, y de los gastos ve solo los marcados, salvo que el dueño le habilite más.
 Ninguno conoce la contraseña del otro. Los datos que el administrador no puede
 ver ni siquiera llegan a su celular o computadora.
 
@@ -20,18 +20,20 @@ su cuenta puede abrirla y ver todo, por eso no puede quedar en la del administra
    Ponele de nombre a la planilla "FACK Music - Alumnos y Cuotas".
 2. En la planilla: menú Extensiones > Apps Script.
 3. Borrá todo lo que aparece en el editor y pegá el contenido completo del
-   archivo "Codigo.gs" (carpeta "google").
+   archivo "cargador.gs" (carpeta "google"). Baja el servidor solo y lo mantiene
+   actualizado (ver 2f).
    Opcional: en COMPARTIR_CON poné el mail de Google del administrador (entre
    las comillas) para que le llegue el calendario de clases.
    Guardá (ícono del disquete).
 4. A la izquierda, en "Servicios", tocá "+" > "Google Calendar API" > Agregar.
-5. Arriba a la derecha: Implementar > Nueva implementación.
+5. Arriba elegí la función "autorizar" > Ejecutar > Revisar permisos > cuenta de
+   Felipe. Google avisa "Google no verificó esta app" (es normal, la app es
+   suya): Configuración avanzada > Ir a … (no seguro) > Permitir.
+6. Arriba a la derecha: Implementar > Nueva implementación.
    - Tipo (ícono del engranaje): Aplicación web.
    - Ejecutar como: Yo.
    - Quién tiene acceso: Cualquier usuario.
-   - Implementar > Autorizar acceso > elegí la cuenta de Felipe.
-   - Google avisa "Google no verificó esta app" (es normal, la app es suya):
-     Configuración avanzada > Ir a … (no seguro) > Permitir.
+   - Implementar. Si vuelve a pedir permiso, aceptá igual que en el paso 5.
    - Copiá la "URL de la aplicación web" (termina en /exec).
 
 =====================================================
@@ -82,11 +84,6 @@ Para sumar un dispositivo sin volver a escribir la dirección ni la contraseña:
 El dispositivo nuevo entra con la MISMA cuenta que mostró el QR (dueño o
 administrador). El código sirve una sola vez y vence en 10 minutos.
 
-IMPORTANTE para esta versión: Felipe tiene que actualizar el servidor una vez.
-En Apps Script borrá todo, pegá el "Codigo.gs" nuevo, guardá y después
-Implementar > Administrar implementaciones > lápiz (Editar) > Versión: "Nueva
-versión" > Implementar. La dirección (/exec) no cambia.
-
 =====================================================
 2c) ENSAMBLES CON NOMBRE
 =====================================================
@@ -96,6 +93,7 @@ versión" > Implementar. La dirección (/exec) no cambia.
 - Desde el calendario: tocá el ensamble para cambiarle el nombre, sumar un
   alumno que ya está cargado ("Agregar"), crear uno nuevo o sacar a alguien.
 - Sin nombre, se agrupan como antes: por día y horario.
+- Para mover un ensamble a otro día u horario, ver 2i.
 - Clases o ensambles de una sola fecha: en la ficha, en "¿Cuándo tiene clase?",
   cambiá "Todas las semanas" por "Solo un día (fecha puntual)" y elegí la fecha.
   Aparece solo ese día en el calendario y en Google Calendar.
@@ -114,10 +112,6 @@ versión" > Implementar. La dirección (/exec) no cambia.
   cuenta puede cambiar lo que hacen las apps: tenela protegida con
   verificación en dos pasos.
 
-IMPORTANTE para esta versión: Felipe tiene que actualizar el servidor una vez
-más (el "Codigo.gs" nuevo, como en 2b) para que Google Calendar use los nombres
-de los ensambles.
-
 =====================================================
 2e) MONEDA DE CADA ALUMNO (pesos, dólares o euros)
 =====================================================
@@ -134,8 +128,9 @@ de los ensambles.
 =====================================================
 2f) SERVIDOR QUE SE ACTUALIZA SOLO (cargador)
 =====================================================
-Desde esta versión, en Apps Script va el archivo "cargador.gs" en lugar del
-Codigo.gs completo. Se pega UNA sola vez:
+En Apps Script va el archivo "cargador.gs" en lugar del Codigo.gs completo.
+Si preparaste Google con la sección 1 de esta guía, ya está hecho. Si en Apps
+Script quedó pegado el Codigo.gs viejo, cambialo UNA sola vez:
 1. Con la cuenta de Google de Felipe: la planilla > Extensiones > Apps Script.
 2. Borrá todo lo que hay en Código.gs y pegá el contenido de "cargador.gs".
    (Si antes tenías un mail en COMPARTIR_CON, ponelo en AJUSTES.)
@@ -143,13 +138,74 @@ Codigo.gs completo. Se pega UNA sola vez:
 3. Arriba elegí la función "autorizar" > Ejecutar > Revisar permisos > cuenta de
    Felipe > Configuración avanzada > Ir a … > Permitir.
    (Descarga el servidor y le da permiso para consultar la cotización.)
-4. Deploy > Manage deployments > lápiz > Version: New version > Deploy.
+4. Implementar > Administrar implementaciones > lápiz (Editar) > Versión: "Nueva
+   versión" > Implementar. (En inglés: Deploy > Manage deployments.)
    La dirección /exec no cambia.
+Sin este cambio el servidor queda en la versión vieja, y pueden fallar los turnos,
+las asistencias, los cambios de día y los recordatorios.
 Desde ahí, el servidor busca versiones nuevas cada 10 minutos en el
 repositorio de la app y las usa solo. Si una versión falla, vuelve a la última
 que funcionó. Los datos (planilla, cuentas, contraseñas) no se tocan.
 Seguridad: quien controle el repositorio de GitHub puede cambiar lo que hacen
 la app y el servidor. Mantené esa cuenta con verificación en dos pasos.
+
+=====================================================
+2g) TURNOS Y EXTRAS (desde la 1.7.0)
+=====================================================
+Para lo que pasa un día suelto: clase extra, grabación, producción, mezcla,
+sesión de video, ensayo u otro.
+- Para agendar: en el Calendario, botón + > "Turno o extra"; o tocá un horario
+  libre; o en la ficha del alumno > "Turnos y extras" > "+ Agendar turno o extra".
+- "Quién viene": un alumno ya cargado o "+ Persona nueva (sin cuota mensual)",
+  para un cliente que no es alumno.
+- "Cobro": "Incluido en la cuota" (no suma nada) o "Se cobra aparte", con su
+  precio y su propio pago, separado de la cuota.
+- En los que se cobran aparte, el dueño elige cuánto le toca al administrador:
+  nada, un porcentaje o un monto fijo.
+- Aparecen en el calendario de la app y en Google Calendar, sin montos.
+
+=====================================================
+2h) ASISTENCIAS (desde la 1.8.0)
+=====================================================
+- Pestaña Asistencias > "Por día": en cada clase o turno tocá "Vino", "Faltó" o
+  "Avisó" (faltó, pero avisó antes). Tocá de nuevo para borrar la marca.
+- Si vinieron casi todos: marcá primero las faltas y después "Marcar los … que
+  faltan como "Vino"".
+- "Por alumno": el detalle del mes y el porcentaje. Cuenta solo las clases
+  marcadas, y las que avisó cuentan como falta.
+- El administrador puede tomar asistencia, salvo que el dueño le saque el permiso.
+
+=====================================================
+2i) CAMBIAR DE DÍA (desde la 1.9.0)
+=====================================================
+Por una sola semana (las demás siguen igual):
+- Un alumno: su ficha > "Cambiar de día una sola semana".
+- Un ensamble: tocalo en el calendario > "Solo una semana".
+- Elegí qué clase se mueve, a qué fecha y en qué horario > "Guardar cambio".
+- Para volver atrás: entrá al mismo lugar, elegí esa clase > "Deshacer el cambio".
+Para siempre:
+- Un ensamble entero: tocalo en el calendario > "Para siempre" > día y horario >
+  "Mover el ensamble". Se mueven todos los integrantes juntos.
+- Un alumno: cambiá el día y el horario en su ficha.
+
+=====================================================
+2j) RECORDATORIOS DE CLASES (desde la 1.9.1)
+=====================================================
+- En la ficha del alumno: "Recordatorio en el celular de Felipe". Se elige desde
+  15 minutos hasta 1 día antes, o los dos: 1 día y 1 hora. Vale para sus clases y
+  sus turnos. Al empezar, todos están en "Sin recordatorio".
+- Si el alumno es nuevo, guardalo primero y volvé a abrir la ficha.
+- Le llegan a Felipe como notificación de Google Calendar: necesita esa app en el
+  celular, con su cuenta y las notificaciones activadas.
+- Son distintos de los avisos de cobro, que los manda esta app a las 9 h del día
+  anterior y del mismo día.
+
+=====================================================
+2k) CONTENIDO DE INSTAGRAM (desde la 1.9.2)
+=====================================================
+- El botón "Contenido", abajo, abre el calendario de contenido de FACK en Claude,
+  aparte de la app. Hace falta entrar con una cuenta de Claude que tenga acceso:
+  se da desde el botón Compartir de ese calendario.
 
 =====================================================
 3) QUÉ SE SINCRONIZA CON GOOGLE CALENDAR
@@ -170,8 +226,10 @@ con personas específicas > mail > "Hacer cambios en eventos".
 - Cuando cambiás el horario desde la app, las clases ya dadas quedan en el
   calendario como historial y el horario nuevo empieza desde hoy.
 - La baja de un alumno corta la serie a fin del mes que corresponde.
-- La planilla tiene hojas para mirar o exportar: Alumnos, Pagos, Gastos y Pagos
-  al administrador. Se arman solas: no las edites, los cambios se hacen desde la app.
+- Los turnos son eventos de un solo día. Si movés o borrás uno en Google Calendar,
+  también cambia en la app (si ya está pago, no se borra).
+- La planilla tiene hojas para mirar o exportar: Alumnos, Pagos, Gastos, Turnos y
+  extras, Asistencias y Pagos al administrador. Se arman solas: no las edites, los cambios se hacen desde la app.
 
 =====================================================
 4) ANDROID
@@ -200,8 +258,16 @@ Windows: "Alumnos y Cuotas - Windows.zip"
 En la computadora los avisos de cobro no suenan: llegan al celular del dueño.
 
 =====================================================
-6) iPHONE (necesita una Mac con Xcode)
+6) iPHONE
 =====================================================
+A) Desde Safari (lo más simple, sin Mac; desde la 1.6.4)
+1. En el iPhone, abrí con Safari:
+   https://lugolisandro0-cloud.github.io/fack-alumnos-app/
+2. Botón Compartir > "Agregar a inicio" > Agregar.
+3. Abrila desde el ícono nuevo y entrá con tu cuenta.
+Instalada así no manda los avisos de cobro.
+
+B) Con una Mac y Xcode (con avisos de cobro)
 1. Instalá Xcode desde la App Store (gratis).
 2. Doble clic en "abrir-en-xcode.command" (si macOS no deja: clic derecho > Abrir).
    Esperá a que termine "Resolving packages".
@@ -212,5 +278,5 @@ En la computadora los avisos de cobro no suenan: llegan al celular del dueño.
 6. En el iPhone: Ajustes > Privacidad y seguridad > Modo desarrollador > activar.
    Si dice "Desarrollador no confiable": Ajustes > General > VPN y gestión de
    dispositivos > tu Apple ID > Confiar.
-Con Apple ID gratis dura 7 días (repetí los pasos 5 para renovarla). Con la
+Con Apple ID gratis dura 7 días (repetí el paso 5 para renovarla). Con la
 cuenta de desarrollador de Apple (USD 99 al año) se instala por TestFlight, sin Mac.
