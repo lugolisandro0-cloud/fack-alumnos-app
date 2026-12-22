@@ -1,6 +1,6 @@
 {
- "version": "1.9.1",
- "sha256": "bccbba79f7c697a500654348322518b44db65d7d003d2cf7a9df13908f4a5088",
- "notas": "Recordatorios: cada alumno puede mandarle notificaciones a Felipe antes de sus clases y turnos",
+ "version": "1.9.2",
+ "sha256": "16952e04532aa22a5790ed72fb24b1f50d1bd295ebae003f59ca94737be3bb87",
+ "notas": "Contenido: botón nuevo para abrir el calendario de contenido de Instagram",
  "base": "1.6.0"
 }
