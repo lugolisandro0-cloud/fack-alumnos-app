@@ -13,7 +13,7 @@ rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="sty
 ff="".join(f'@font-face{{font-family:"{fam}";font-weight:{w};font-style:normal;font-display:swap;src:url("fonts/{f}-latin-{w}-normal.woff2") format("woff2")}}\n' for fam,f,ws in [("Anton","anton",[400]),("Barlow","barlow",[400,500,600,700]),("Barlow Condensed","barlow-condensed",[500,600,700])] for w in ws)
 rep('<style>\n','<style>\n'+ff+'html,body{margin:0;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}\n[hidden]{display:none!important}\nimg{max-width:100%}\n:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\nbody{overscroll-behavior-y:none}\n',1)
 rep('<meta name="claude:viewport-fit-sides" content="cover">\n','')
-s=s.replace('</style>',open('/home/claude/alumnos-app/tools/acceso.css').read()+'</style>',1)
+s=s.replace('</style>',open('/home/claude/alumnos-app/tools/acceso.css').read()+open('/home/claude/alumnos-app/tools/contenido.css').read()+'</style>',1)
 rep('src="/_blob/3306c5ac001a6e5f6f7a8a37408bf09c"','src="logo.png"')
 
 # guardar: local + sincronización
@@ -30,7 +30,7 @@ rep('pintarUsuario();$("#foot").textContent=cols?"Guardado en tu cuenta: lo ves 
 
 # reemplazar desde "calendario del teléfono" hasta el toast
 i=s.index('/* ---------- calendario del teléfono ---------- */');j=s.index('let tt;function toast(m)')
-s=s[:i]+open('/home/claude/alumnos-app/tools/nativo.js').read()+'\n'+open('/home/claude/alumnos-app/tools/actualizar.js').read().replace('__UPDBASE__',UPDBASE)+'\n'+s[j:]
+s=s[:i]+open('/home/claude/alumnos-app/tools/nativo.js').read()+'\n'+open('/home/claude/alumnos-app/tools/actualizar.js').read().replace('__UPDBASE__',UPDBASE)+'\n'+open('/home/claude/alumnos-app/tools/contenido.js').read()+'\n'+s[j:]
 # arranque
 i=s.index('/* ---------- arranque ---------- */');j=s.rindex('})();\n</script>')
 s=s[:i]+open('/home/claude/alumnos-app/tools/arranque.js').read()+'\n'+s[j:]

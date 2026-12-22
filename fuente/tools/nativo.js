@@ -28,12 +28,14 @@ function pintarUsuario(){
   b.innerHTML=`<span class="av" style="background:${col}">${esc(inicial(yo.name))}</span><span class="who"><b>${esc(yo.name)}</b><small>${esc(yo.rol)}</small></span>`;
   b.setAttribute("aria-label",`Ajustes. ${yo.name}, ${yo.rol}`);
 }
-function vaciarDatos(){alumnos=[];pagos={};gastos=[];liquidaciones=[];turnos=[];config={};asistencias={};lsSave()}
+function vaciarDatos(){alumnos=[];pagos={};gastos=[];liquidaciones=[];turnos=[];config={};asistencias={};contenido={};lsSave()}
 
 /* ---------- conexión con Google ---------- */
 const sync=(()=>{
   let cfg={url:"",token:"",rol:"",nombre:"",last:"",cola:[]},timer=null,enCurso=false,otraVez=false,ultimo=null,error="",cal=null;
   try{cfg={...cfg,...JSON.parse(localStorage.getItem(LS_SYNC)||"{}")}}catch(e){}
+  // Las versiones anteriores a la 1.10 ignoraban "contenido": se pide todo una vez para no perder lo ya cargado.
+  if(cfg.token&&!cfg.cont){cfg.last="";cfg.cont=1}
   const save=()=>{try{localStorage.setItem(LS_SYNC,JSON.stringify(cfg))}catch(e){}};
   const activo=()=>!!(cfg.url&&cfg.token);
   const ponerYo=()=>{yo=cfg.token?{id:cfg.rol,name:cfg.nombre||ROL_TXT[cfg.rol],rol:ROL_TXT[cfg.rol]||""}:{id:null,name:"",rol:""}};
@@ -70,6 +72,7 @@ const sync=(()=>{
       else if(x.col==="liquidaciones"){liquidaciones=liquidaciones.filter(g=>g.id!==x.id);if(!x.deleted)liquidaciones.push(v)}
       else if(x.col==="turnos"){turnos=turnos.filter(g=>g.id!==x.id);if(!x.deleted)turnos.push(v)}
       else if(x.col==="asistencias"){delete asistencias[x.id];if(!x.deleted)asistencias[x.id]=v}
+      else if(x.col==="contenido"){delete contenido[x.id];if(!x.deleted)contenido[x.id]=v}
       else if(x.col==="config"){delete config[x.id];if(!x.deleted)config[x.id]={...(x.data||{})}}
       cambio=true;
     }
@@ -86,7 +89,7 @@ const sync=(()=>{
       const cambio=aplicar(j.filas||[]);
       cal=j.calendario||null;
       const antes=JSON.stringify(perfil);
-      perfil.permisos=j.permisos||{};perfil.nombres=j.nombres||perfil.nombres;perfil.parte=j.parte||null;perfil.hayAdmin=!!j.hayAdmin;
+      perfil.permisos=j.permisos||{};perfil.nombres=j.nombres||perfil.nombres;perfil.parte=j.parte||null;perfil.hayAdmin=!!j.hayAdmin;perfil.contenido=j.contenido===true;
       if(j.nombres&&j.nombres[cfg.rol]&&j.nombres[cfg.rol]!==cfg.nombre){cfg.nombre=j.nombres[cfg.rol];ponerYo()}
       guardarPerfil();save();ultimo=new Date();error="";
       if(cambio||enviados.length||antes!==JSON.stringify(perfil)){lsSave();agendarAvisos();gcalInvalidar();safeRender()}
@@ -105,7 +108,7 @@ const sync=(()=>{
   // Entrar: crea la cuenta del dueño, se une con invitación o inicia sesión.
   async function entrar(url,body,subirLocal){
     const j=await llamar({...body,token:""},url);
-    cfg={url,token:j.token,rol:j.rol,nombre:j.nombre||"",last:"",cola:[]};
+    cfg={url,token:j.token,rol:j.rol,nombre:j.nombre||"",last:"",cola:[],cont:1};
     perfil={permisos:{},nombres:{dueno:"",admin:""},parte:null,hayAdmin:false};
     ponerYo();
     if(subirLocal&&j.rol==="dueno"){
