@@ -212,6 +212,10 @@ Para siempre:
 - "Qué falta" junta todo lo pendiente, por persona.
 - "Importar contenido": suma las piezas de un archivo .json. Las que ya están
   aprobadas o publicadas no se tocan.
+- Desde el servidor 1.11.0, el contenido nuevo también llega solo: Claude lo deja en
+  la carpeta "FACK Contenido para la app" del Drive de FACK y el servidor lo suma
+  (revisa cada 10 minutos, mientras alguien usa la app). No muevas ni renombres lo
+  que hay en esa carpeta.
 - "Copiar pedidos de cambio" (aparece si hay pedidos): los copia para pegarlos en
   el chat de Claude, que devuelve un archivo para importar.
 - "Bajar las placas" funciona en la computadora y en el iPhone, no en Android.
