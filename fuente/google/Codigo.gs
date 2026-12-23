@@ -469,6 +469,31 @@ function sumarPieza(st, x) {
   if (JSON.stringify(d).length <= 40000) guardar(st, "contenido", id, d, false);
 }
 
+// ----- Respuestas: lo que deciden en la app vuelve a Claude -----
+// Copia SOLO el contenido de Instagram (nunca alumnos, cobros ni gastos) a una planilla privada de la misma
+// cuenta. Claude la lee para ver pedidos de cambio, ediciones, aprobaciones, cambios de fecha y borrados.
+const RESPUESTAS = "1mU0FKnG55fmN5OPfWW4uPc1KLidD58FhygQqTkN5cWg";
+function mandarRespuestas(st) {
+  const p = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache();
+  const filas = st.filas.filter(function (f) { return f.col === "contenido"; });
+  // marca del último cambio: si es la misma que ya se mandó, no hay nada que hacer
+  const marca = filas.length + "|" + filas.reduce(function (m, f) { return f.updated_at > m ? f.updated_at : m; }, "");
+  if (!filas.length || p.getProperty("resp_marca") === marca || c.get("resp_chk")) return;
+  c.put("resp_chk", "1", 60);
+  const u = usuarios(), quien = { dueno: (u.dueno && u.dueno.nombre) || "Dueño", admin: (u.admin && u.admin.nombre) || "Administrador", claude: "Claude" };
+  const peso = function (f) { return f.deleted ? 2 : (f.data || {}).estado === "cambios" ? 0 : 1; };
+  const val = filas.slice().sort(function (a, b) { return peso(a) - peso(b) || String((a.data || {}).fecha || a.id).localeCompare(String((b.data || {}).fecha || b.id)); }).map(function (f) {
+    const d = f.data || {};
+    return f.deleted ? [f.id, "", "", "borrada", "", "", "", "", f.updated_at, ""]
+      : [f.id, d.fecha || "", d.tipo || "", d.estado || "", String(Number(d.rev) || 1), quien[d.por] || "", d.titulo || "", d.pedido || "", f.updated_at, JSON.stringify(Object.assign({ id: f.id }, d))];
+  });
+  const enc = ["id", "fecha", "tipo", "estado", "rev", "ultimo_cambio_de", "titulo", "pedido", "actualizado", "pieza"];
+  const sh = SpreadsheetApp.openById(RESPUESTAS).getSheets()[0];
+  sh.clearContents();
+  sh.getRange(1, 1, val.length + 1, enc.length).setNumberFormat("@").setValues([enc].concat(val));
+  p.setProperty("resp_marca", marca);
+}
+
 // ===== Sincronización con la app =====
 function sincronizar(req, ses) {
   const st = abrirStore();
@@ -490,6 +515,7 @@ function sincronizar(req, ses) {
   catch (err) { cal = { ok: false, error: String((err && err.message) || err) }; }
   escribir(st);
   if (st.huboCambios) { try { actualizarHojasLegibles(st); } catch (err) { /* no frena la sincronización */ } }
+  try { mandarRespuestas(st); } catch (err) { /* se reintenta en la próxima sincronización */ }
   let since = req.since || "";
   const perm = permisosDe(st), general = parteGeneral(st);
   if (!esDueno) {
