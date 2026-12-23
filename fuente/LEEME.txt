@@ -216,6 +216,9 @@ Para siempre:
   la carpeta "FACK Contenido para la app" del Drive de FACK y el servidor lo suma
   (revisa cada 10 minutos, mientras alguien usa la app). No muevas ni renombres lo
   que hay en esa carpeta.
+- Desde el servidor 1.12.0, lo que ustedes aprueban, editan, mueven o piden cambiar en
+  Contenido se copia solo a la planilla "FACK respuestas de la app", en esa misma
+  carpeta, para que Claude lo lea. Solo va el contenido: nada de alumnos ni cobros.
 - "Copiar pedidos de cambio" (aparece si hay pedidos): los copia para pegarlos en
   el chat de Claude, que devuelve un archivo para importar.
 - "Bajar las placas" funciona en la computadora y en el iPhone, no en Android.
