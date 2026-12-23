@@ -97,7 +97,7 @@ function crearEntorno(opts = {}) {
   const props = {}, cache = {};
   const ctx = {
     console,
-    SpreadsheetApp: { getActive: () => ss },
+    SpreadsheetApp: { getActive: () => ss, openById: id => { const a = (opts.archivos || {})[id]; if (!a) throw new Error("No tenés permiso"); return { getName: () => a.nombre, getSheets: () => [a.hoja || (a.hoja = (() => { const h = mkSheet("Hoja 1"); (a.filas || []).forEach(f => h.data.push([f])); return h; })())] }; } },
     Utilities: { formatDate, parseDate, getUuid: () => require("crypto").randomUUID(), DigestAlgorithm: { SHA_256: "sha256" }, Charset: { UTF_8: "utf8" },
       computeDigest: (alg, txt) => Array.from(require("crypto").createHash("sha256").update(String(txt), "utf8").digest()), base64Encode: b => Buffer.from(b.map(x => x & 255)).toString("base64") },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = String(v); }, deleteProperty: k => { delete props[k]; }, getProperties: () => ({ ...props }), setProperties: o => { for (const k in o) props[k] = String(o[k]); } }) },
