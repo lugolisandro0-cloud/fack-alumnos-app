@@ -9,7 +9,7 @@
  */
 
 // ===== Ajustes =====
-const VERSION_SERVIDOR = "1.10.0";
+const VERSION_SERVIDOR = "1.11.0";
 const COMPARTIR_CON = (typeof AJUSTES !== "undefined" && AJUSTES && AJUSTES.COMPARTIR_CON) || ""; // mail del administrador para compartirle el calendario (opcional)
 const NOMBRE_CALENDARIO = "FACK Music · Clases";
 const TZ = "America/Argentina/Buenos_Aires";
@@ -430,6 +430,45 @@ function cambioContenido(st, c, rol, forzar) {
   if (JSON.stringify(d) !== JSON.stringify(prev)) guardar(st, "contenido", id, d, false);
 }
 
+// ----- Buzón: contenido que llega solo -----
+// Claude deja cada lote como una planilla de una columna (una pieza por fila, en JSON) en el Drive
+// de FACK y anota el id del lote en el NOMBRE de la planilla buzón. Son archivos privados de esa cuenta.
+// Mismas reglas que "Importar": suma lo nuevo; lo aprobado, publicado o borrado no se toca.
+const BUZON = "1SqLuKRK4U4FWmo4zQvxsi_8XQyqNeUr0y3X7Y68k6uw";
+function revisarBuzon(st) {
+  const c = CacheService.getScriptCache();
+  if (c.get("buzon_chk")) return;
+  c.put("buzon_chk", "1", 600);
+  const p = PropertiesService.getScriptProperties();
+  let hechos = [];
+  try { hechos = JSON.parse(p.getProperty("buzon_ok") || "[]"); } catch (err) { hechos = []; }
+  const lotes = (SpreadsheetApp.openById(BUZON).getName().match(/[A-Za-z0-9_-]{30,}/g) || []).filter(function (x) { return hechos.indexOf(x) < 0; });
+  lotes.slice(0, 5).forEach(function (id) {
+    const sh = SpreadsheetApp.openById(id).getSheets()[0], n = Math.min(sh.getLastRow(), 301);
+    if (n > 1) sh.getRange(2, 1, n - 1, 1).getValues().forEach(function (f) {
+      try { sumarPieza(st, JSON.parse(String(f[0]))); } catch (err) { /* fila dañada: se saltea */ }
+    });
+    hechos.push(id);
+  });
+  if (lotes.length) p.setProperty("buzon_ok", JSON.stringify(hechos.slice(-30)));
+}
+function sumarPieza(st, x) {
+  const s = function (v, n) { return String(v == null ? "" : v).slice(0, n); }, L = function (v, n) { return Array.isArray(v) ? v.slice(0, n) : []; };
+  const id = String((x && x.id) || "");
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(String(x.fecha || "")) || !x.titulo || TIPOS_CONTENIDO.indexOf(x.tipo) < 0) return;
+  const f = st.idx["contenido|" + id], prev = f && !f.deleted ? f.data : null, rev = Number(x.rev) || 1;
+  if (f && f.deleted) return;
+  if (prev && (rev <= (Number(prev.rev) || 1) || prev.estado === "aprobado" || prev.estado === "publicado")) return;
+  const d = {
+    fecha: prev ? prev.fecha : x.fecha, tipo: x.tipo, titulo: s(x.titulo, 160), objetivo: s(x.objetivo, 300), palabra: s(x.palabra, 40), serie: s(x.serie, 60), caption: s(x.caption, 2200), nota: s(x.nota, 900),
+    link: /^https:\/\//.test(x.link || "") ? s(x.link, 300) : "", pedido: "", estado: "revisar", rev: rev, por: "claude",
+    falta: L(x.falta, 20).map(function (v) { return { q: s(v.q, 200), quien: s(v.quien, 40), ok: v.ok === true }; }),
+    escenas: L(x.escenas, 16).map(function (v) { return { t: s(v.t, 20), ve: s(v.ve, 500), voz: s(v.voz, 900), txt: s(v.txt, 120) }; }),
+    placas: L(x.placas, 10).map(function (v) { return { k: s(v.k, 12), et: s(v.et, 60), t: s(v.t, 120), b: s(v.b, 500), i: L(v.i, 8).map(function (w) { return s(w, 200); }) }; })
+  };
+  if (JSON.stringify(d).length <= 40000) guardar(st, "contenido", id, d, false);
+}
+
 // ===== Sincronización con la app =====
 function sincronizar(req, ses) {
   const st = abrirStore();
@@ -444,6 +483,7 @@ function sincronizar(req, ses) {
       guardar(st, c.col, String(c.id), d, !!c.deleted);
     } else cambioDelAdmin(st, { col: c.col, id: String(c.id), data: c.data, deleted: c.deleted }, permAntes, forzar);
   });
+  try { revisarBuzon(st); } catch (err) { /* sin acceso al buzón: se sigue usando "Importar" */ }
   try { actualizarCotizacion(st); } catch (err) { /* sin internet: queda la anterior */ }
   let cal;
   try { cal = sincronizarCalendario(st); }
